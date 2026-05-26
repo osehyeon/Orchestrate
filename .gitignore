@@ -16,3 +16,4 @@ project/
 *.synctex.gz
 missfont.log
 node_modules
+.venv
