@@ -33,8 +33,7 @@ Orchestrate/
 │   ├── debug.md                 # 디버깅
 │   └── research.md              # 기술 조사/비교 분석
 └── scripts/
-    ├── start.sh                 # 템플릿 프롬프트 안내
-    └── clone-and-start.sh       # 새 프로젝트로 복사 + 초기화
+    └── link.sh                  # 기존 프로젝트에 탈부착 (심볼릭 링크)
 ```
 
 ## 사용 방법
@@ -48,23 +47,29 @@ claude
 
 Claude Code에서 원하는 템플릿의 프롬프트를 입력합니다.
 
-### 방법 2: 새 프로젝트로 복사하여 사용
+### 방법 2: 기존 프로젝트에 탈부착
+
+새 프로젝트를 orchestrate 안으로 옮길 필요 없이, **있는 자리에서** 팀 구성 능력을 붙였다 뗀다.
+`CLAUDE.md`·`agents`·`skills`·`templates`·`settings.json`을 심볼릭 링크로 미러링하므로,
+링크만 생기고(`~/.claude` global 오염 없음) 떼면 깨끗하게 사라진다. orchestrate 본체를
+고치면 붙어있는 모든 프로젝트가 즉시 따라온다.
 
 ```bash
-# 새 프로젝트로 복사
-./scripts/clone-and-start.sh my-project feature
+# 대상 프로젝트에 붙이기 (대상 미지정 시 현재 폴더)
+cd ~/work/new-paper
+/path/to/orchestrate/scripts/link.sh attach
+claude                                    # → 팀 구성 활성
 
-# 복사된 프로젝트에서 작업
-cd my-project
-claude
+# 상태 확인 / 떼기
+/path/to/orchestrate/scripts/link.sh status
+/path/to/orchestrate/scripts/link.sh detach
 ```
 
-### 방법 3: 스크립트로 템플릿 확인
-
-```bash
-./scripts/start.sh feature    # 기능 개발 템플릿 확인
-./scripts/start.sh proposal   # 제안서 템플릿 확인
-```
+- **안전**: 프로젝트에 이미 실제 `CLAUDE.md`나 외부 링크가 있으면 보존(건너뜀)한다.
+  `detach`는 orchestrate를 가리키는(또는 끊긴) 링크만 제거하고 실제 파일은 건드리지 않는다.
+- **다른 컴퓨터**: orchestrate를 `git clone`한 뒤 각 프로젝트에서 `attach`만 다시 실행하면 된다
+  (절대경로 링크라 orchestrate 위치가 바뀌면 `re-attach` 필요 — `status`가 끊긴 링크를 알려준다).
+- 자주 쓰면 alias: `alias orch="/path/to/orchestrate/scripts/link.sh"` → `orch attach`
 
 ## 템플릿 목록
 
